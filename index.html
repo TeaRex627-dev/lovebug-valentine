@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff7fb" />
+  <title>Moo-lentine Request</title>
+
+  <style>
+    :root{
+      --bg1:#fff7fb;
+      --bg2:#f1fbff;
+      --ink:#1b1b1b;
+      --card:#ffffffcc;
+      --shadow: 0 10px 30px rgba(0,0,0,.08);
+      --yes:#16a34a;
+      --no:#ef4444;
+      --accent:#a855f7;
+    }
+    *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      min-height: 100vh;
+      min-height: 100svh; /* iOS */
+      min-height: 100dvh; /* modern */
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(1000px 700px at 20% 10%, var(--bg1), transparent),
+        radial-gradient(900px 600px at 80% 20%, var(--bg2), transparent),
+        linear-gradient(180deg, #fff, #f7fafc);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom) 12px;
+    }
+    .wrap{
+      width: min(720px, 94vw);
+      position:relative;
+    }
+    .card{
+      background:var(--card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:24px;
+      padding: clamp(18px, 3.5vw, 28px);
+      box-shadow:var(--shadow);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    h1{
+      margin:0 0 8px 0;
+      font-size: clamp(26px, 6vw, 44px);
+      letter-spacing:-0.02em;
+    }
+    p{
+      margin:8px auto 16px auto;
+      font-size: clamp(16px, 4vw, 18px);
+      line-height:1.35;
+      max-width: 56ch;
+    }
+    .cow{
+      font-size: clamp(58px, 12vw, 72px);
+      line-height:1;
+      margin: 6px 0 10px 0;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,.10));
+      user-select:none;
+    }
+    .tag{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      justify-content:center;
+      padding: 8px 12px;
+      border-radius:999px;
+      background: rgba(168,85,247,.10);
+      border: 1px solid rgba(168,85,247,.20);
+      font-weight:600;
+      color: #6d28d9;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .small{
+      font-size: 13px;
+      opacity:.75;
+      margin-top: 16px;
+    }
+
+    /* Buttons area */
+    .buttons{
+      position:relative;
+      width: min(520px, 100%);
+      margin: 12px auto 0 auto;
+      height: 120px; /* room for NO to dodge on mobile */
+    }
+
+    button{
+      border:none;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 18px; /* >=16 avoids iOS zoom */
+      cursor:pointer;
+      box-shadow: 0 8px 18px rgba(0,0,0,.12);
+      transition: transform .08s ease, filter .15s ease;
+      user-select:none;
+      touch-action: manipulation;
+      position:absolute;
+      white-space: nowrap;
+    }
+    button:active{ transform: scale(0.98); }
+
+    .yes{
+      background: linear-gradient(180deg, #22c55e, var(--yes));
+      color:white;
+      left: 14px;
+      top: 32px;
+      z-index: 3;
+    }
+    .no{
+      background: linear-gradient(180deg, #fb7185, var(--no));
+      color:white;
+      left: 55%;
+      top: 32px;
+      z-index: 2;
+    }
+
+    /* Make the sticker smaller on phones so it doesn't crowd */
+    .sticker{
+      position:absolute;
+      top:-10px;
+      right:-10px;
+      width: clamp(92px, 22vw, 140px);
+      height: clamp(92px, 22vw, 140px);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,0) 60%),
+        repeating-linear-gradient(45deg, rgba(0,0,0,.08) 0 10px, rgba(255,255,255,.0) 10px 20px);
+      border:1px solid rgba(0,0,0,.06);
+      transform: rotate(8deg);
+      display:grid;
+      place-items:center;
+      font-size: clamp(30px, 7vw, 44px);
+      user-select:none;
+      opacity: .95;
+    }
+
+    .success{
+      display:none;
+      margin-top: 10px;
+    }
+    .success.show{ display:block; }
+    .success h2{
+      margin: 10px 0 6px 0;
+      font-size: clamp(22px, 5vw, 32px);
+    }
+    .success .cowparty{
+      font-size: clamp(74px, 14vw, 92px);
+      margin: 10px 0 0 0;
+    }
+
+    canvas#confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:50;
+    }
+
+    /* Extra-small screens: tuck the NO start position a bit */
+    @media (max-width: 380px){
+      .no{ left: 52%; }
+      .buttons{ height: 130px; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="sticker">💘🐮</div>
+
+      <div class="tag">Moo-lentine Request</div>
+      <div class="cow" id="cowFace">🐮</div>
+
+      <h1 id="title">Lovebug… will you be my Valentine?</h1>
+      <p id="msg">Look… a free range cow wants to know your answer.</p>
+
+      <div class="buttons" id="buttons">
+        <button class="yes" id="yesBtn">Yes 💖</button>
+        <button class="no" id="noBtn">No 🙃</button>
+      </div>
+
+      <div class="success" id="success">
+        <h2>Yesssss Lovebug ❤️</h2>
+        <p>The free range cow is emotionally fulfilled.</p>
+        <div class="cowparty">🐮🎉</div>
+      </div>
+
+      <div class="small">Tip: If "No" is being dramatic, that is normal cow behavior.</div>
+    </div>
+  </div>
+
+<script>
+  const noBtn = document.getElementById("noBtn");
+  const yesBtn = document.getElementById("yesBtn");
+  const msg = document.getElementById("msg");
+  const title = document.getElementById("title");
+  const cowFace = document.getElementById("cowFace");
+  const success = document.getElementById("success");
+  const buttons = document.getElementById("buttons");
+
+  let noCount = 0;
+
+  const noLines = [
+    "Lovebug… are you sure? Look… a free range cow is waiting.",
+    "The cow says: please reconsider. Moo.",
+    "That button smells suspicious. Try Yes instead.",
+    "Breaking news: the free range cow votes YES.",
+    "The cow is judging you softly.",
+    "The cow has filed an emotional appeal.",
+    "Lovebug… don’t make the cow cry.",
+    "Look… a free range cow demands romance.",
+    "The cow is starting a dramatic moo-sical.",
+    "At this point the cow is throwing confetti anyway."
+  ];
+
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+  // Get rect relative to the buttons container (not the viewport)
+  function rectRelativeToContainer(el, container){
+    const r = el.getBoundingClientRect();
+    const c = container.getBoundingClientRect();
+    return {
+      left: r.left - c.left,
+      top: r.top - c.top,
+      right: r.right - c.left,
+      bottom: r.bottom - c.top,
+      width: r.width,
+      height: r.height
+    };
+  }
+
+  function overlaps(a,b){
+    return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+  }
+
+  function moveNoButton() {
+    const area = buttons.getBoundingClientRect();
+    const padding = 10;
+
+    // container sizes
+    const areaW = area.width;
+    const areaH = area.height;
+
+    // button sizes
+    const noW = noBtn.offsetWidth;
+    const noH = noBtn.offsetHeight;
+
+    // YES rect relative to container
+    const yesR = rectRelativeToContainer(yesBtn, buttons);
+
+    const maxX = Math.max(padding, areaW - noW - padding);
+    const maxY = Math.max(padding, areaH - noH - padding);
+
+    // Try a bunch of random spots that don't overlap YES
+    for (let i=0; i<35; i++){
+      const x = Math.floor(Math.random() * (maxX - padding + 1)) + padding;
+      const y = Math.floor(Math.random() * (maxY - padding + 1)) + padding;
+
+      const noR = { left:x, top:y, right:x+noW, bottom:y+noH };
+
+      // also avoid sitting too close to YES for fat-finger taps
+      const buffer = 12;
+      const yesBuffered = {
+        left: yesR.left - buffer,
+        top: yesR.top - buffer,
+        right: yesR.right + buffer,
+        bottom: yesR.bottom + buffer
+      };
+
+      if (!overlaps(noR, yesBuffered)) {
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+        return;
+      }
+    }
+
+    // fallback: far right
+    noBtn.style.left = clamp(areaW - noW - padding, padding, maxX) + "px";
+    noBtn.style.top = padding + "px";
+  }
+
+  function updateNoMessage() {
+    msg.textContent = noLines[Math.min(noCount, noLines.length - 1)];
+    cowFace.textContent = (noCount % 2 === 0) ? "🐮" : "🐄";
+
+    const grow = Math.min(1.22, 1 + noCount * 0.035);
+    yesBtn.style.transform = `scale(${grow})`;
+    yesBtn.style.filter = `brightness(${1 + noCount * 0.03})`;
+  }
+
+  // Make sure positions are correct after layout
+  window.addEventListener("load", () => {
+    // starting layout: YES left, NO right-ish
+    noBtn.style.left = "55%";
+    noBtn.style.top = "32px";
+  });
+
+  noBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    noCount++;
+    updateNoMessage();
+    moveNoButton();
+  });
+
+  // On phones, hover doesn't exist, but touchstart does
+  noBtn.addEventListener("mouseenter", () => { if (noCount > 0) moveNoButton(); });
+
+  noBtn.addEventListener("touchstart", () => {
+    if (noCount > 0) moveNoButton();
+  }, {passive:true});
+
+  yesBtn.addEventListener("click", () => {
+    title.textContent = "Moo-d Approved 💘";
+    msg.textContent = "Lovebug said YES. The free range cow is celebrating.";
+    cowFace.textContent = "🐮💘";
+    success.classList.add("show");
+    noBtn.style.display = "none";
+    yesBtn.style.display = "none";
+    startConfetti();
+  });
+
+  /* Confetti */
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+  let running = false;
+  let confetti = [];
+
+  function resizeCanvas(){
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function rand(min, max){ return Math.random() * (max - min) + min; }
+
+  function makePiece() {
+    const shapes = ["rect","circle"];
+    const colors = ["#22c55e","#ef4444","#a855f7","#06b6d4","#f59e0b","#111827","#fb7185"];
+    return {
+      x: rand(0, window.innerWidth),
+      y: rand(-30, -10),
+      w: rand(6, 12),
+      h: rand(8, 16),
+      r: rand(0, Math.PI * 2),
+      vr: rand(-0.18, 0.18),
+      vx: rand(-1.2, 1.2),
+      vy: rand(2.4, 4.6),
+      color: colors[Math.floor(Math.random() * colors.length)],
+      shape: shapes[Math.floor(Math.random() * shapes.length)],
+    };
+  }
+
+  function startConfetti() {
+    confetti = Array.from({length: 180}, makePiece);
+    running = true;
+    requestAnimationFrame(tick);
+
+    setTimeout(() => {
+      running = false;
+      confetti = confetti.slice(0, 20);
+    }, 3500);
+  }
+
+  function drawPiece(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.r);
+    ctx.fillStyle = p.color;
+
+    if (p.shape === "circle") {
+      ctx.beginPath();
+      ctx.arc(0, 0, p.w * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    }
+    ctx.restore();
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    for (const p of confetti) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.r += p.vr;
+
+      p.vx += rand(-0.03, 0.03);
+      p.vx = Math.max(-2, Math.min(2, p.vx));
+
+      drawPiece(p);
+
+      if (p.y > window.innerHeight + 30) {
+        if (running) {
+          p.x = rand(0, window.innerWidth);
+          p.y = rand(-30, -10);
+        } else {
+          p.y = window.innerHeight + 1000;
+        }
+      }
+      if (p.x < -30) p.x = window.innerWidth + 30;
+      if (p.x > window.innerWidth + 30) p.x = -30;
+    }
+
+    if (running || confetti.some(p => p.y <= window.innerHeight + 30)) {
+      requestAnimationFrame(tick);
+    }
+  }
+</script>
+</body>
+</html>
